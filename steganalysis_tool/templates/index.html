@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Steganalysis Tool</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <main class="container">
+    <section class="hero">
+      <h1>Steganalysis Tool</h1>
+      <p>Hidden Data Detection for Images and Audio</p>
+    </section>
+
+    <section class="card">
+      <form action="/analyze" method="post" enctype="multipart/form-data">
+        <label for="file">Select an image or audio file</label>
+        <input id="file" type="file" name="file"
+               accept=".jpg,.jpeg,.png,.bmp,.tif,.tiff,.wav,.mp3,.flac,.ogg,.m4a"
+               required>
+        <button type="submit">Analyze File</button>
+      </form>
+    </section>
+
+    {% if error %}
+    <section class="card error">
+      <strong>Error:</strong> {{ error }}
+    </section>
+    {% endif %}
+
+    {% if result %}
+    <section class="card result">
+      <h2>Analysis Result</h2>
+      <p><strong>File:</strong> {{ result.filename }}</p>
+      <p><strong>Type:</strong> {{ result.file_type }}</p>
+      <div class="score">
+        <span>Risk score</span>
+        <strong>{{ result.risk_score }}/100</strong>
+        <em>{{ result.risk_label }}</em>
+      </div>
+
+      <h3>Findings</h3>
+      <ul>
+        {% for finding in result.findings %}
+        <li>{{ finding }}</li>
+        {% endfor %}
+      </ul>
+
+      <h3>Features</h3>
+      <table>
+        {% for key, value in result.features.items() %}
+        <tr><td>{{ key }}</td><td>{{ value }}</td></tr>
+        {% endfor %}
+      </table>
+
+      <p class="note">{{ result.note }}</p>
+    </section>
+    {% endif %}
+  </main>
+</body>
+</html>
